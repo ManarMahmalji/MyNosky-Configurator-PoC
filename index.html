@@ -1,54 +1,240 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Shortcut PoC</title>
-  <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#155eef">
+  <meta name="description" content="Add NOSKY to your home screen for quick access.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="NOSKY">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>Add NOSKY to your Home Screen</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f4f6; padding: 16px; }
-    .card { background: #fff; padding: 24px; border-radius: 14px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
-    button { width: 100%; padding: 12px 16px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 600; font-size: 16px; margin-top: 12px; display: none; }
-    .hint { display: none; margin-top: 12px; padding: 12px; border-radius: 10px; background: #eff6ff; color: #1e3a8a; font-size: 14px; }
+    :root {
+      color-scheme: light;
+      --blue: #155eef;
+      --blue-dark: #1247b8;
+      --ink: #101828;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --surface: #ffffff;
+      --page: #f2f5fb;
+      --soft-blue: #eff4ff;
+      --green: #067647;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; padding: 24px 16px;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 0%, #e5edff 0, var(--page) 48%, #f8fafc 100%);
+      color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    main {
+      width: min(100%, 430px); background: var(--surface); border: 1px solid rgba(16,24,40,.06);
+      border-radius: 26px; padding: 30px 24px 24px; text-align: center;
+      box-shadow: 0 18px 55px rgba(16,24,40,.10);
+    }
+    .app-icon {
+      width: 76px; height: 76px; border-radius: 22px; display: block; margin: 0 auto 17px;
+      box-shadow: 0 8px 18px rgba(21,94,239,.22);
+    }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: clamp(26px, 7vw, 32px); line-height: 1.12; letter-spacing: -.04em; }
+    .intro { margin: 0 auto 22px; max-width: 330px; color: var(--muted); line-height: 1.55; font-size: 15px; }
+    button {
+      appearance: none; width: 100%; min-height: 54px; border: 0; border-radius: 14px;
+      padding: 14px 18px; background: var(--blue); color: white; font-size: 16px;
+      font-weight: 750; cursor: pointer; box-shadow: 0 5px 12px rgba(21,94,239,.20);
+    }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid #84adff; outline-offset: 3px; }
+    .secondary {
+      margin-top: 10px; background: white; color: var(--blue); border: 1px solid #c7d7fe; box-shadow: none;
+    }
+    .status { min-height: 24px; margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .steps {
+      display: none; text-align: left; margin-top: 18px; padding: 17px;
+      border-radius: 16px; background: var(--soft-blue); border: 1px solid #d1e0ff;
+    }
+    .steps.visible { display: block; }
+    .steps h2 { margin: 0 0 12px; font-size: 16px; }
+    .steps ol { margin: 0; padding-left: 22px; color: #344054; font-size: 14px; line-height: 1.65; }
+    .steps li + li { margin-top: 7px; }
+    .tip { margin: 12px 0 0; color: #475467; font-size: 12px; line-height: 1.5; }
+    .features { display: grid; gap: 10px; margin: 22px 0 0; text-align: left; }
+    .feature { display: flex; align-items: center; gap: 10px; color: #475467; font-size: 13px; }
+    .check { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; color: var(--green); background: #ecfdf3; font-weight: 800; }
+    .notice { display: none; margin-top: 14px; padding: 12px; border-radius: 12px; background: #fffaeb; color: #93370d; font-size: 13px; line-height: 1.45; text-align: left; }
+    .notice.visible { display: block; }
+    footer { margin-top: 23px; color: #98a2b3; font-size: 11px; }
+    @media (prefers-reduced-motion: no-preference) {
+      main { animation: rise .35s ease-out both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Home Screen PoC</h2>
-    <p id="status">Checking shortcut support…</p>
-    <button id="installBtn" type="button">Add to Home Screen</button>
-    <div id="iosHint" class="hint">On iPhone/iPad: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</div>
-  </div>
-  <script>
-    const installBtn = document.getElementById("installBtn");
-    const iosHint = document.getElementById("iosHint");
-    const status = document.getElementById("status");
+  <main>
+    <img class="app-icon" src="./icons/icon-192.png" alt="NOSKY app icon" width="76" height="76">
+    <div class="eyebrow">NOSKY</div>
+    <h1 id="heading">Add NOSKY to your home screen</h1>
+    <p class="intro" id="intro">Get quick access with an app-like experience. No app store required.</p>
 
-    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-    if (standalone) {
-      status.textContent = "Launched from Home Screen (standalone mode).";
-    } else {
-      status.textContent = "Want a shortcut on your home screen?";
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    <button id="installButton" type="button">Add to Home Screen</button>
+    <button id="helpButton" class="secondary" type="button" hidden>Installation instructions</button>
+    <p class="status" id="status" role="status" aria-live="polite">Checking your device…</p>
+
+    <div class="notice" id="browserNotice">
+      For the smoothest installation, open this page in your device's main browser (Safari on iPhone/iPad or Chrome on Android), then try again.
+    </div>
+
+    <section class="steps" id="iosSteps" aria-labelledby="iosTitle">
+      <h2 id="iosTitle">Install on iPhone or iPad</h2>
+      <ol>
+        <li>Open this page in Safari (or a browser that supports Add to Home Screen).</li>
+        <li>Tap the <strong>Share</strong> button in the browser toolbar.</li>
+        <li>Choose <strong>Add to Home Screen</strong>. If shown, enable <strong>Open as Web App</strong>.</li>
+        <li>Tap <strong>Add</strong> to finish.</li>
+      </ol>
+      <p class="tip">The Share button may be at the bottom or top of your screen. iOS does not let a website complete this step automatically.</p>
+    </section>
+
+    <section class="steps" id="androidSteps" aria-labelledby="androidTitle">
+      <h2 id="androidTitle">Install on Android</h2>
+      <ol>
+        <li>Use the <strong>Add to Home Screen</strong> button above if the browser offers installation.</li>
+        <li>Confirm by tapping <strong>Install</strong> or <strong>Add</strong>.</li>
+        <li>If no install prompt appears, open the browser menu (⋮) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+      </ol>
+    </section>
+
+    <div class="features" aria-label="Benefits">
+      <div class="feature"><span class="check">✓</span><span>Launch directly from your home screen</span></div>
+      <div class="feature"><span class="check">✓</span><span>No app store account required</span></div>
+      <div class="feature"><span class="check">✓</span><span>Designed for phones and tablets</span></div>
+    </div>
+    <footer>NOSKY · Home screen setup</footer>
+  </main>
+
+  <script>
+    (() => {
+      const installButton = document.getElementById("installButton");
+      const helpButton = document.getElementById("helpButton");
+      const status = document.getElementById("status");
+      const heading = document.getElementById("heading");
+      const intro = document.getElementById("intro");
+      const iosSteps = document.getElementById("iosSteps");
+      const androidSteps = document.getElementById("androidSteps");
+      const browserNotice = document.getElementById("browserNotice");
+
+      const standaloneQuery = window.matchMedia("(display-mode: standalone)");
+      const isStandalone = () => standaloneQuery.matches || window.navigator.standalone === true;
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isInAppBrowser = /(FBAN|FBAV|Instagram|Line\/|TikTok|Twitter|Snapchat|LinkedInApp)/i.test(ua);
+
+      let deferredInstallPrompt = null;
+
+      function showInstalledState() {
+        heading.textContent = "NOSKY is ready";
+        intro.textContent = "You are already using NOSKY from your home screen.";
+        status.textContent = "Home screen mode detected.";
+        installButton.hidden = true;
+        helpButton.hidden = true;
+        iosSteps.classList.remove("visible");
+        androidSteps.classList.remove("visible");
+        browserNotice.classList.remove("visible");
       }
-      let deferredPrompt = null;
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBtn.style.display = "block";
+
+      function showManualHelp() {
+        if (isIOS) {
+          iosSteps.classList.toggle("visible");
+          status.textContent = "Follow the steps below to add NOSKY.";
+        } else {
+          androidSteps.classList.toggle("visible");
+          status.textContent = "If the automatic prompt is unavailable, use your browser menu.";
+        }
+      }
+
+      if (isStandalone()) {
+        showInstalledState();
+      } else {
+        if (isInAppBrowser) browserNotice.classList.add("visible");
+
+        if (isIOS) {
+          status.textContent = "On iPhone or iPad, use the Share menu to add this website.";
+          installButton.textContent = "Show iPhone / iPad steps";
+          helpButton.hidden = true;
+        } else if (isAndroid) {
+          status.textContent = "Preparing the installation option…";
+          installButton.textContent = "Add to Home Screen";
+          helpButton.hidden = false;
+        } else {
+          status.textContent = "Open this page on your phone to install NOSKY.";
+          helpButton.hidden = false;
+        }
+
+        installButton.addEventListener("click", async () => {
+          if (isIOS) {
+            iosSteps.classList.toggle("visible");
+            status.textContent = "Follow the Share → Add to Home Screen steps.";
+            return;
+          }
+          if (deferredInstallPrompt) {
+            const promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            try {
+              await promptEvent.prompt();
+              const choice = await promptEvent.userChoice;
+              if (choice && choice.outcome === "accepted") {
+                status.textContent = "Installation accepted. Look for NOSKY on your home screen.";
+                installButton.hidden = true;
+              } else {
+                status.textContent = "Installation was cancelled. You can try again from your browser menu.";
+                installButton.textContent = "Show installation instructions";
+                installButton.onclick = showManualHelp;
+              }
+            } catch (error) {
+              status.textContent = "The install prompt could not be opened. Use your browser menu instead.";
+              androidSteps.classList.add("visible");
+            }
+          } else {
+            showManualHelp();
+          }
+        });
+
+        helpButton.addEventListener("click", showManualHelp);
+
+        window.addEventListener("beforeinstallprompt", (event) => {
+          event.preventDefault();
+          deferredInstallPrompt = event;
+          installButton.textContent = "Install NOSKY";
+          status.textContent = "NOSKY can be installed on this device.";
+        });
+
+        window.addEventListener("appinstalled", () => {
+          status.textContent = "NOSKY was installed successfully.";
+          installButton.hidden = true;
+          helpButton.hidden = true;
+        });
+
+        if ("serviceWorker" in navigator && location.protocol === "https:") {
+          window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./sw.js", { scope: "./" })
+              .catch(() => { status.textContent += " Offline support could not be enabled in this browser."; });
+          });
+        }
+      }
+
+      standaloneQuery.addEventListener?.("change", () => {
+        if (isStandalone()) showInstalledState();
       });
-      installBtn.addEventListener("click", async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        installBtn.style.display = "none";
-      });
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-      if (isIOS) iosHint.style.display = "block";
-    }
+    })();
   </script>
 </body>
 </html>
