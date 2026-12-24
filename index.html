@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shortcut PoC</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f4f6; padding: 16px; }
+    .card { background: #fff; padding: 24px; border-radius: 14px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+    button { width: 100%; padding: 12px 16px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 600; font-size: 16px; margin-top: 12px; display: none; }
+    .hint { display: none; margin-top: 12px; padding: 12px; border-radius: 10px; background: #eff6ff; color: #1e3a8a; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Home Screen PoC</h2>
+    <p id="status">Checking shortcut support…</p>
+    <button id="installBtn" type="button">Add to Home Screen</button>
+    <div id="iosHint" class="hint">On iPhone/iPad: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</div>
+  </div>
+  <script>
+    const installBtn = document.getElementById("installBtn");
+    const iosHint = document.getElementById("iosHint");
+    const status = document.getElementById("status");
+
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+    if (standalone) {
+      status.textContent = "Launched from Home Screen (standalone mode).";
+    } else {
+      status.textContent = "Want a shortcut on your home screen?";
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.style.display = "block";
+      });
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.style.display = "none";
+      });
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (isIOS) iosHint.style.display = "block";
+    }
+  </script>
+</body>
+</html>
